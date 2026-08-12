@@ -8,24 +8,26 @@
     <meta name="author" content="Amir Arshadnejad">
     <meta name="keywords" content="Amir Arshadnejad, Product Director, ESL FACEIT Group, Product Management, Gaming, B2C, B2B SaaS">
 
+    <link rel="canonical" href="https://www.arshadnejad.com/">
+
     <!-- Open Graph / Social Media Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://amirarshad.github.io/">
+    <meta property="og:url" content="https://www.arshadnejad.com/">
     <meta property="og:title" content="Amir Arshadnejad - Director of Product">
     <meta property="og:description" content="London-based Product leader with 10+ years building and scaling technical products from 0-to-1 across B2C platforms and B2B SaaS.">
-    <meta property="og:image" content="https://amirarshad.github.io/favicon.png">
+    <meta property="og:image" content="https://www.arshadnejad.com/favicon.png">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:site" content="@theamirarshad">
     <meta name="twitter:title" content="Amir Arshadnejad - Director of Product">
     <meta name="twitter:description" content="London-based Product leader with 10+ years building and scaling technical products from 0-to-1 across B2C platforms and B2B SaaS.">
-    <meta name="twitter:image" content="https://amirarshad.github.io/favicon.png">
+    <meta name="twitter:image" content="https://www.arshadnejad.com/favicon.png">
 
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --glass-bg: rgba(255, 255, 255, 0.08);
@@ -377,6 +379,36 @@
                 padding: 1.75rem 1.25rem;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .container {
+                animation: none;
+            }
+
+            .glass-card,
+            .glass-card:hover,
+            .social-link,
+            .social-link:hover,
+            .social-link:focus,
+            .link-arrow,
+            .social-link:hover .link-arrow,
+            .social-link:focus .link-arrow,
+            .about-toggle,
+            .about-toggle-icon,
+            .about-toggle.active .about-toggle-icon,
+            .about-content {
+                transition: none;
+                transform: none;
+            }
+
+            .about-content {
+                transition: none;
+            }
+
+            #vis {
+                display: none;
+            }
+        }
     </style>
     <title>Amir Arshadnejad</title>
 </head>
@@ -433,11 +465,23 @@
 
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script>
+        function prefersReducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
         window.onload = function () {
-            initializeAnimation();
+            if (!prefersReducedMotion()) {
+                initializeAnimation();
+            }
             initializeAboutToggle();
         };
-        window.onresize = function (event) { initializeAnimation(); };
+        window.onresize = function () {
+            if (!prefersReducedMotion()) {
+                initializeAnimation();
+            } else {
+                destroyAnimation();
+            }
+        };
 
         // About Me toggle functionality
         function initializeAboutToggle() {
