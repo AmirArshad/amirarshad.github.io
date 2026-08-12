@@ -68,6 +68,14 @@
             padding: 0;
         }
 
+        /* fixed backgrounds are a common mobile scroll/paint jank source */
+        @media (max-width: 768px) {
+            html,
+            body {
+                background-attachment: scroll;
+            }
+        }
+
         body::before {
             content: '';
             position: fixed;
@@ -414,7 +422,7 @@
 </head>
 
 <body>
-    <div id="vis"></div>
+    <div id="vis" aria-hidden="true"></div>
 
     <div class="container">
         <div class="glass-card">
@@ -469,22 +477,51 @@
             return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
 
-        window.onload = function () {
-            if (!prefersReducedMotion()) {
-                initializeAnimation();
-            }
-            initializeAboutToggle();
-        };
-        window.onresize = function () {
-            if (!prefersReducedMotion()) {
-                initializeAnimation();
-            } else {
-                destroyAnimation();
-            }
-        };
+        let animationController = null;
+        let resizeTimer = null;
+        let aboutToggleBound = false;
 
-        // About Me toggle functionality
+        function boot() {
+            initializeAboutToggle();
+            syncAnimationToPreferences();
+
+            window.addEventListener('resize', onResize, { passive: true });
+            const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            if (motionQuery.addEventListener) {
+                motionQuery.addEventListener('change', syncAnimationToPreferences);
+            } else if (motionQuery.addListener) {
+                motionQuery.addListener(syncAnimationToPreferences);
+            }
+        }
+
+        function syncAnimationToPreferences() {
+            if (prefersReducedMotion()) {
+                destroyAnimation();
+            } else {
+                initializeAnimation();
+            }
+        }
+
+        function onResize() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                if (prefersReducedMotion()) {
+                    destroyAnimation();
+                } else {
+                    initializeAnimation();
+                }
+            }, 150);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', boot);
+        } else {
+            boot();
+        }
+
         function initializeAboutToggle() {
+            if (aboutToggleBound) return;
+
             const aboutToggle = document.getElementById('aboutToggle');
             const aboutContent = document.getElementById('aboutContent');
 
@@ -493,9 +530,10 @@
                 return;
             }
 
-            aboutToggle.addEventListener('click', function() {
+            aboutToggleBound = true;
+            aboutToggle.addEventListener('click', function () {
                 const isExpanded = aboutToggle.getAttribute('aria-expanded') === 'true';
-                aboutToggle.setAttribute('aria-expanded', !isExpanded);
+                aboutToggle.setAttribute('aria-expanded', String(!isExpanded));
                 aboutToggle.classList.toggle('active');
                 aboutContent.classList.toggle('active');
             });
@@ -503,14 +541,9 @@
 
         function initializeAnimation() {
             try {
-                const isMobile = window.matchMedia("only screen and (max-width: 768px)").matches;
                 destroyAnimation();
-
-                if (isMobile) {
-                    createMobileAnimation();
-                } else {
-                    createDesktopAnimation();
-                }
+                const isMobile = window.matchMedia('only screen and (max-width: 768px)').matches;
+                animationController = isMobile ? createMobileAnimation() : createDesktopAnimation();
             } catch (error) {
                 console.error('Error initializing animation:', error);
             }
@@ -518,52 +551,62 @@
 
         function destroyAnimation() {
             try {
-                d3.select("#vis").selectAll("*").remove();
+                if (animationController) {
+                    animationController.destroy();
+                    animationController = null;
+                }
+                d3.select('#vis').selectAll('*').remove();
             } catch (error) {
                 console.error('Error destroying animation:', error);
             }
         }
 
+        function viewportSize() {
+            return {
+                w: window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth,
+                h: window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight
+            };
+        }
+
         // Desktop: Mouse trail animation
         function createDesktopAnimation() {
-            const w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-            const h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-
-            const nodes = [], links = [];
+            const { w, h } = viewportSize();
+            const nodes = [];
+            const links = [];
+            const visDiv = document.getElementById('vis');
+            let rafId = 0;
+            let pendingEvent = null;
 
             const force = d3.forceSimulation()
-                .force("link", d3.forceLink().distance(2).strength(2))
-                .force("center", d3.forceCenter(w / 2, h / 2))
-                .force("charge", d3.forceManyBody().strength(-10))
-                .force("y", d3.forceY().strength(0.2))
-                .force("x", d3.forceX().strength(0.1));
+                .force('link', d3.forceLink().distance(2).strength(2))
+                .force('center', d3.forceCenter(w / 2, h / 2))
+                .force('charge', d3.forceManyBody().strength(-10))
+                .force('y', d3.forceY().strength(0.2))
+                .force('x', d3.forceX().strength(0.1));
 
-            const svg = d3.select("#vis")
-                .append("svg")
-                .attr("width", w)
-                .attr("height", h);
+            const svg = d3.select('#vis')
+                .append('svg')
+                .attr('width', w)
+                .attr('height', h);
 
             const rainbowColor = d3.scaleSequential(d3.interpolateRainbow)
                 .domain([0, 1]);
 
-            force.on("tick", function () {
-                svg.selectAll("circle")
-                    .attr("cx", function (d) { return d.x; })
-                    .attr("cy", function (d) { return d.y; });
+            force.on('tick', function () {
+                svg.selectAll('circle')
+                    .attr('cx', function (d) { return d.x; })
+                    .attr('cy', function (d) { return d.y; });
 
-                svg.selectAll("line")
-                    .attr("x1", function (d) { return d.source.x; })
-                    .attr("y1", function (d) { return d.source.y; })
-                    .attr("x2", function (d) { return d.target.x; })
-                    .attr("y2", function (d) { return d.target.y; });
+                svg.selectAll('line')
+                    .attr('x1', function (d) { return d.source.x; })
+                    .attr('y1', function (d) { return d.source.y; })
+                    .attr('x2', function (d) { return d.target.x; })
+                    .attr('y2', function (d) { return d.target.y; });
             });
 
-            // Attach mousemove to the #vis div instead of SVG for consistent pointer event handling
-            const visDiv = document.getElementById('vis');
-            visDiv.addEventListener('mousemove', function (event) {
-                // Use pageX/pageY for consistent coordinates
-                const x = event.pageX;
-                const y = event.pageY;
+            function addTrailPoint(event) {
+                const x = event.clientX;
+                const y = event.clientY;
                 const node = { x: x, y: y, fx: x, fy: y };
                 const link = { source: node, target: nodes[nodes.length - 1] || node };
 
@@ -574,32 +617,32 @@
                     nodes[nodes.length - 1].fy = null;
                 }
 
-                svg.insert("line", "circle")
+                svg.insert('line', 'circle')
                     .datum(link)
-                    .attr("x1", function (d) { return d.source.x; })
-                    .attr("y1", function (d) { return d.source.y; })
-                    .attr("x2", function (d) { return d.target.x; })
-                    .attr("y2", function (d) { return d.target.y; })
-                    .style("stroke", rainbowColor(Math.random()))
-                    .style("stroke-width", 2)
-                    .style("opacity", 0.6)
+                    .attr('x1', function (d) { return d.source.x; })
+                    .attr('y1', function (d) { return d.source.y; })
+                    .attr('x2', function (d) { return d.target.x; })
+                    .attr('y2', function (d) { return d.target.y; })
+                    .style('stroke', rainbowColor(Math.random()))
+                    .style('stroke-width', 2)
+                    .style('opacity', 0.6)
                     .transition()
                     .duration(1000)
-                    .style("opacity", 0)
+                    .style('opacity', 0)
                     .remove();
 
-                svg.append("circle")
+                svg.append('circle')
                     .datum(node)
-                    .attr("cx", function (d) { return d.x; })
-                    .attr("cy", function (d) { return d.y; })
-                    .attr("r", 4.5)
-                    .style("fill", "none")
-                    .style("stroke", rainbowColor(Math.random()))
-                    .style("stroke-width", 2)
+                    .attr('cx', function (d) { return d.x; })
+                    .attr('cy', function (d) { return d.y; })
+                    .attr('r', 4.5)
+                    .style('fill', 'none')
+                    .style('stroke', rainbowColor(Math.random()))
+                    .style('stroke-width', 2)
                     .transition()
                     .duration(1000)
-                    .attr("r", 1e-6)
-                    .on("end", function () {
+                    .attr('r', 1e-6)
+                    .on('end', function () {
                         nodes.shift();
                         links.shift();
                     })
@@ -607,111 +650,136 @@
 
                 nodes.push(node);
                 links.push(link);
-
                 force.alpha(0.2).restart();
-            });
+            }
+
+            function onMouseMove(event) {
+                pendingEvent = event;
+                if (rafId) return;
+                rafId = requestAnimationFrame(function () {
+                    rafId = 0;
+                    if (!pendingEvent) return;
+                    addTrailPoint(pendingEvent);
+                    pendingEvent = null;
+                });
+            }
+
+            visDiv.addEventListener('mousemove', onMouseMove, { passive: true });
+
+            return {
+                destroy: function () {
+                    visDiv.removeEventListener('mousemove', onMouseMove);
+                    if (rafId) cancelAnimationFrame(rafId);
+                    force.on('tick', null);
+                    force.stop();
+                }
+            };
         }
 
         // Mobile: Touch ripple animation
         function createMobileAnimation() {
-            const w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-            const h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+            const { w, h } = viewportSize();
+            const visDiv = document.getElementById('vis');
+            const pendingTimeouts = [];
+            let lastTouchTime = 0;
+            const touchThrottle = 50;
+            const supportsTouch = window.matchMedia('(pointer: coarse)').matches ||
+                ('ontouchstart' in window);
 
-            const svg = d3.select("#vis")
-                .append("svg")
-                .attr("width", w)
-                .attr("height", h);
+            const svg = d3.select('#vis')
+                .append('svg')
+                .attr('width', w)
+                .attr('height', h);
 
             const rainbowColor = d3.scaleSequential(d3.interpolateRainbow)
                 .domain([0, 1]);
 
-            // Create touch ripple effect
             function createRipple(x, y) {
                 const color = rainbowColor(Math.random());
 
-                // Create multiple expanding circles for a more dynamic effect
                 for (let i = 0; i < 3; i++) {
-                    setTimeout(() => {
-                        svg.append("circle")
-                            .attr("cx", x)
-                            .attr("cy", y)
-                            .attr("r", 0)
-                            .style("fill", "none")
-                            .style("stroke", color)
-                            .style("stroke-width", 3)
-                            .style("opacity", 0.8)
+                    const timeoutId = setTimeout(function () {
+                        svg.append('circle')
+                            .attr('cx', x)
+                            .attr('cy', y)
+                            .attr('r', 0)
+                            .style('fill', 'none')
+                            .style('stroke', color)
+                            .style('stroke-width', 3)
+                            .style('opacity', 0.8)
                             .transition()
                             .duration(1200)
                             .ease(d3.easeCircleOut)
-                            .attr("r", 80 + (i * 20))
-                            .style("opacity", 0)
+                            .attr('r', 80 + (i * 20))
+                            .style('opacity', 0)
                             .remove();
                     }, i * 150);
+                    pendingTimeouts.push(timeoutId);
                 }
 
-                // Add a burst of small particles
                 for (let i = 0; i < 12; i++) {
                     const angle = (Math.PI * 2 * i) / 12;
                     const distance = 40 + Math.random() * 40;
                     const endX = x + Math.cos(angle) * distance;
                     const endY = y + Math.sin(angle) * distance;
 
-                    svg.append("circle")
-                        .attr("cx", x)
-                        .attr("cy", y)
-                        .attr("r", 3)
-                        .style("fill", rainbowColor(Math.random()))
-                        .style("opacity", 0.9)
+                    svg.append('circle')
+                        .attr('cx', x)
+                        .attr('cy', y)
+                        .attr('r', 3)
+                        .style('fill', rainbowColor(Math.random()))
+                        .style('opacity', 0.9)
                         .transition()
                         .duration(800 + Math.random() * 400)
                         .ease(d3.easeCubicOut)
-                        .attr("cx", endX)
-                        .attr("cy", endY)
-                        .attr("r", 0.5)
-                        .style("opacity", 0)
+                        .attr('cx', endX)
+                        .attr('cy', endY)
+                        .attr('r', 0.5)
+                        .style('opacity', 0)
                         .remove();
                 }
             }
 
-            // Handle touch events - attach to #vis div instead of SVG for better mobile support
-            const visDiv = document.getElementById('vis');
-            let lastTouchTime = 0;
-            const touchThrottle = 50; // ms between ripple creation during touchmove
-
-            // Handle touchstart
-            visDiv.addEventListener('touchstart', function(event) {
+            function onTouchStart(event) {
                 const touches = event.touches;
                 if (touches && touches.length > 0) {
-                    const touch = touches[0];
-                    // Use page coordinates directly
-                    const x = touch.pageX;
-                    const y = touch.pageY;
-                    createRipple(x, y);
+                    createRipple(touches[0].clientX, touches[0].clientY);
                     lastTouchTime = Date.now();
                 }
-            }, { passive: true });
+            }
 
-            // Handle touchmove with throttling
-            visDiv.addEventListener('touchmove', function(event) {
+            function onTouchMove(event) {
                 const now = Date.now();
                 if (now - lastTouchTime < touchThrottle) return;
 
                 const touches = event.touches;
                 if (touches && touches.length > 0) {
-                    const touch = touches[0];
-                    const x = touch.pageX;
-                    const y = touch.pageY;
-                    createRipple(x, y);
+                    createRipple(touches[0].clientX, touches[0].clientY);
                     lastTouchTime = now;
                 }
-            }, { passive: true });
+            }
 
-            // Also handle clicks for desktop testing
-            visDiv.addEventListener('click', function(event) {
-                const x = event.pageX;
-                const y = event.pageY;
-                createRipple(x, y);
-            });
+            function onClick(event) {
+                createRipple(event.clientX, event.clientY);
+            }
+
+            visDiv.addEventListener('touchstart', onTouchStart, { passive: true });
+            visDiv.addEventListener('touchmove', onTouchMove, { passive: true });
+            // Avoid touch+click double ripples on phones; keep click for narrow desktop windows
+            if (!supportsTouch) {
+                visDiv.addEventListener('click', onClick);
+            }
+
+            return {
+                destroy: function () {
+                    visDiv.removeEventListener('touchstart', onTouchStart);
+                    visDiv.removeEventListener('touchmove', onTouchMove);
+                    visDiv.removeEventListener('click', onClick);
+                    while (pendingTimeouts.length) {
+                        clearTimeout(pendingTimeouts.pop());
+                    }
+                }
+            };
         }
     </script>
 
