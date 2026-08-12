@@ -24,6 +24,8 @@ A **static, single-page** personal landing page. No framework, no bundler, no pa
 | `index.html` | Entire page: markup, CSS, and JS (D3 background animation + About toggle) |
 | `favicon.png` | Favicon / OG image |
 | `CNAME` | GitHub Pages custom domain (`www.arshadnejad.com`) |
+| `robots.txt` | Crawl allow-list for search bots |
+| `llms.txt` | Canonical short bio for AI crawlers / tools |
 
 Deploy = push to `master`. GitHub Pages serves the root as-is.
 
