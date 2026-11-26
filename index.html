@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
     <meta name="description" content="Amir Arshadnejad - Director of Product at ESL FACEIT Group. Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Amir Arshadnejad">
@@ -32,7 +34,7 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
     <style>
         :root {
             --glass-bg: rgba(255, 255, 255, 0.08);
@@ -496,7 +498,7 @@
         </div>
     </div>
 
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
     <script>
         function prefersReducedMotion() {
             return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -505,9 +507,10 @@
         let animationController = null;
         let resizeTimer = null;
         let aboutToggleBound = false;
+        let lastViewport = null;
 
-        function boot() {
-            initializeAboutToggle();
+        function bootAnimation() {
+            lastViewport = viewportSize();
             syncAnimationToPreferences();
 
             window.addEventListener('resize', onResize, { passive: true });
@@ -530,6 +533,11 @@
         function onResize() {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
+                const next = viewportSize();
+                if (lastViewport && next.w === lastViewport.w && next.h === lastViewport.h) {
+                    return;
+                }
+                lastViewport = next;
                 if (prefersReducedMotion()) {
                     destroyAnimation();
                 } else {
@@ -538,10 +546,13 @@
             }, 150);
         }
 
+        // Bind About toggle immediately without waiting for deferred D3 script
+        initializeAboutToggle();
+
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', boot);
+            document.addEventListener('DOMContentLoaded', bootAnimation);
         } else {
-            boot();
+            bootAnimation();
         }
 
         function initializeAboutToggle() {
@@ -565,6 +576,7 @@
         }
 
         function initializeAnimation() {
+            if (typeof d3 === 'undefined') return;
             try {
                 destroyAnimation();
                 const isMobile = window.matchMedia('only screen and (max-width: 768px)').matches;
@@ -580,7 +592,9 @@
                     animationController.destroy();
                     animationController = null;
                 }
-                d3.select('#vis').selectAll('*').remove();
+                if (typeof d3 !== 'undefined') {
+                    d3.select('#vis').selectAll('*').interrupt().remove();
+                }
             } catch (error) {
                 console.error('Error destroying animation:', error);
             }
@@ -596,18 +610,10 @@
         // Desktop: Mouse trail animation
         function createDesktopAnimation() {
             const { w, h } = viewportSize();
-            const nodes = [];
-            const links = [];
             const visDiv = document.getElementById('vis');
+            let lastPoint = null;
             let rafId = 0;
             let pendingEvent = null;
-
-            const force = d3.forceSimulation()
-                .force('link', d3.forceLink().distance(2).strength(2))
-                .force('center', d3.forceCenter(w / 2, h / 2))
-                .force('charge', d3.forceManyBody().strength(-10))
-                .force('y', d3.forceY().strength(0.2))
-                .force('x', d3.forceX().strength(0.1));
 
             const svg = d3.select('#vis')
                 .append('svg')
@@ -617,37 +623,17 @@
             const rainbowColor = d3.scaleSequential(d3.interpolateRainbow)
                 .domain([0, 1]);
 
-            force.on('tick', function () {
-                svg.selectAll('circle')
-                    .attr('cx', function (d) { return d.x; })
-                    .attr('cy', function (d) { return d.y; });
-
-                svg.selectAll('line')
-                    .attr('x1', function (d) { return d.source.x; })
-                    .attr('y1', function (d) { return d.source.y; })
-                    .attr('x2', function (d) { return d.target.x; })
-                    .attr('y2', function (d) { return d.target.y; });
-            });
-
             function addTrailPoint(event) {
                 const x = event.clientX;
                 const y = event.clientY;
-                const node = { x: x, y: y, fx: x, fy: y };
-                const link = { source: node, target: nodes[nodes.length - 1] || node };
-
-                if (nodes.length > 1) {
-                    node.fx = x;
-                    node.fy = y;
-                    nodes[nodes.length - 1].fx = null;
-                    nodes[nodes.length - 1].fy = null;
-                }
+                const point = { x: x, y: y };
+                const prev = lastPoint || point;
 
                 svg.insert('line', 'circle')
-                    .datum(link)
-                    .attr('x1', function (d) { return d.source.x; })
-                    .attr('y1', function (d) { return d.source.y; })
-                    .attr('x2', function (d) { return d.target.x; })
-                    .attr('y2', function (d) { return d.target.y; })
+                    .attr('x1', point.x)
+                    .attr('y1', point.y)
+                    .attr('x2', prev.x)
+                    .attr('y2', prev.y)
                     .style('stroke', rainbowColor(Math.random()))
                     .style('stroke-width', 2)
                     .style('opacity', 0.6)
@@ -657,9 +643,8 @@
                     .remove();
 
                 svg.append('circle')
-                    .datum(node)
-                    .attr('cx', function (d) { return d.x; })
-                    .attr('cy', function (d) { return d.y; })
+                    .attr('cx', point.x)
+                    .attr('cy', point.y)
                     .attr('r', 4.5)
                     .style('fill', 'none')
                     .style('stroke', rainbowColor(Math.random()))
@@ -668,14 +653,13 @@
                     .duration(1000)
                     .attr('r', 1e-6)
                     .on('end', function () {
-                        nodes.shift();
-                        links.shift();
+                        if (lastPoint === point) {
+                            lastPoint = null;
+                        }
                     })
                     .remove();
 
-                nodes.push(node);
-                links.push(link);
-                force.alpha(0.2).restart();
+                lastPoint = point;
             }
 
             function onMouseMove(event) {
@@ -695,8 +679,7 @@
                 destroy: function () {
                     visDiv.removeEventListener('mousemove', onMouseMove);
                     if (rafId) cancelAnimationFrame(rafId);
-                    force.on('tick', null);
-                    force.stop();
+                    lastPoint = null;
                 }
             };
         }
@@ -705,7 +688,7 @@
         function createMobileAnimation() {
             const { w, h } = viewportSize();
             const visDiv = document.getElementById('vis');
-            const pendingTimeouts = [];
+            const pendingTimeouts = new Set();
             let lastTouchTime = 0;
             const touchThrottle = 50;
             const supportsTouch = window.matchMedia('(pointer: coarse)').matches ||
@@ -724,6 +707,7 @@
 
                 for (let i = 0; i < 3; i++) {
                     const timeoutId = setTimeout(function () {
+                        pendingTimeouts.delete(timeoutId);
                         svg.append('circle')
                             .attr('cx', x)
                             .attr('cy', y)
@@ -739,7 +723,7 @@
                             .style('opacity', 0)
                             .remove();
                     }, i * 150);
-                    pendingTimeouts.push(timeoutId);
+                    pendingTimeouts.add(timeoutId);
                 }
 
                 for (let i = 0; i < 12; i++) {
@@ -800,9 +784,10 @@
                     visDiv.removeEventListener('touchstart', onTouchStart);
                     visDiv.removeEventListener('touchmove', onTouchMove);
                     visDiv.removeEventListener('click', onClick);
-                    while (pendingTimeouts.length) {
-                        clearTimeout(pendingTimeouts.pop());
-                    }
+                    pendingTimeouts.forEach(function (timeoutId) {
+                        clearTimeout(timeoutId);
+                    });
+                    pendingTimeouts.clear();
                 }
             };
         }
