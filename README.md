@@ -1,8 +1,8 @@
 # arshadnejad.com
 
-Personal landing page for [Amir Arshadnejad](https://www.arshadnejad.com/), served by GitHub Pages.
+Personal landing page for [Amir Arshad](https://www.arshadnejad.com/), also known as Amir Arshadnejad, served by GitHub Pages.
 
-Static site — `index.html`, `favicon.png`, `CNAME`, plus `robots.txt` / `llms.txt`. No build step.
+Static site with no build step. Search discovery files are `robots.txt`, `sitemap.xml`, and `llms.txt`.
 
 ```bash
 python3 -m http.server 8000

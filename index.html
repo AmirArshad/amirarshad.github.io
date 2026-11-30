@@ -5,31 +5,82 @@
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-    <meta name="description" content="Amir Arshadnejad - Director of Product at ESL FACEIT Group. Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.">
+    <meta name="description" content="Amir Arshad (also known as Amir Arshadnejad) is Director of Product at ESL FACEIT Group and the creator of AvaNevis, a local audio recorder and transcriber.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="Amir Arshadnejad">
-    <meta name="keywords" content="Amir Arshadnejad, Product Director, ESL FACEIT Group, Product Management, Gaming, B2C, B2B SaaS">
+    <meta name="author" content="Amir Arshad">
 
     <link rel="canonical" href="https://www.arshadnejad.com/">
 
     <!-- Open Graph / Social Media Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.arshadnejad.com/">
-    <meta property="og:title" content="Amir Arshadnejad - Director of Product">
+    <meta property="og:site_name" content="Amir Arshad">
+    <meta property="og:title" content="Amir Arshad | Director of Product">
     <meta property="og:description" content="Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.">
-    <meta property="og:image" content="https://www.arshadnejad.com/og-image.png?v=2">
+    <meta property="og:image" content="https://www.arshadnejad.com/og-image.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Amir Arshadnejad, Director of Product at ESL FACEIT Group">
+    <meta property="og:image:alt" content="Amir Arshad, Director of Product at ESL FACEIT Group">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@theamirarshad">
-    <meta name="twitter:title" content="Amir Arshadnejad - Director of Product">
+    <meta name="twitter:title" content="Amir Arshad | Director of Product">
     <meta name="twitter:description" content="Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.">
-    <meta name="twitter:image" content="https://www.arshadnejad.com/og-image.png?v=2">
-    <meta name="twitter:image:alt" content="Amir Arshadnejad, Director of Product at ESL FACEIT Group">
+    <meta name="twitter:image" content="https://www.arshadnejad.com/og-image.png?v=3">
+    <meta name="twitter:image:alt" content="Amir Arshad, Director of Product at ESL FACEIT Group">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": "https://www.arshadnejad.com/#website",
+                "url": "https://www.arshadnejad.com/",
+                "name": "Amir Arshad",
+                "alternateName": "Amir Arshadnejad"
+            },
+            {
+                "@type": "ProfilePage",
+                "@id": "https://www.arshadnejad.com/#profile",
+                "url": "https://www.arshadnejad.com/",
+                "isPartOf": { "@id": "https://www.arshadnejad.com/#website" },
+                "mainEntity": { "@id": "https://www.arshadnejad.com/#amir-arshad" },
+                "mentions": { "@id": "https://www.arshadnejad.com/#avanevis" }
+            },
+            {
+                "@type": "Person",
+                "@id": "https://www.arshadnejad.com/#amir-arshad",
+                "url": "https://www.arshadnejad.com/",
+                "name": "Amir Arshad",
+                "alternateName": ["Amir Arshadnejad", "Arshad", "Arshadnejad"],
+                "jobTitle": "Director of Product",
+                "worksFor": { "@type": "Organization", "name": "ESL FACEIT Group" },
+                "sameAs": [
+                    "https://www.linkedin.com/in/amir-arshadnejad/",
+                    "https://twitter.com/theamirarshad",
+                    "https://github.com/AmirArshad"
+                ]
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://www.arshadnejad.com/#avanevis",
+                "url": "https://www.arshadnejad.com/#avanevis",
+                "name": "AvaNevis",
+                "description": "Open-source desktop app that records microphone and computer audio and transcribes meetings, interviews, and audio files on your device. No account or audio uploads required.",
+                "applicationCategory": "MultimediaApplication",
+                "operatingSystem": ["Windows 10/11 x64", "macOS 15+ (Apple Silicon)", "Linux x86_64 (Core Beta)"],
+                "creator": { "@id": "https://www.arshadnejad.com/#amir-arshad" },
+                "isAccessibleForFree": true,
+                "license": "https://github.com/AmirArshad/ava-nevis/blob/master/LICENSE.txt",
+                "sameAs": "https://github.com/AmirArshad/ava-nevis",
+                "installUrl": "https://github.com/AmirArshad/ava-nevis/releases"
+            }
+        ]
+    }
+    </script>
 
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,17 +481,21 @@
         }
 
         .about-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.5s ease, padding 0.5s ease, opacity 0.3s ease;
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.5s ease, padding 0.5s ease, opacity 0.3s ease;
             opacity: 0;
             padding: 0 1rem;
         }
 
         .about-content.active {
-            max-height: 500px;
+            grid-template-rows: 1fr;
             opacity: 1;
             padding: 1.5rem 1rem 0.5rem 1rem;
+        }
+
+        .about-content > div {
+            overflow: hidden;
         }
 
         .about-text {
@@ -529,7 +584,7 @@
             }
         }
     </style>
-    <title>Amir Arshadnejad</title>
+    <title>Amir Arshad | Director of Product</title>
 </head>
 
 <body>
@@ -537,14 +592,14 @@
 
     <div class="container">
         <div class="glass-card">
-            <h1>Amir Arshadnejad</h1>
+            <h1>Amir Arshad</h1>
             <p class="subtitle">
                 <span class="subtitle-role">Director of Product at ESL FACEIT Group</span>
                 <span class="subtitle-positioning">Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.</span>
             </p>
 
             <div class="links-container">
-                <a href="https://www.linkedin.com/in/amir-arshadnejad/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshadnejad's LinkedIn profile">
+                <a href="https://www.linkedin.com/in/amir-arshadnejad/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshad's LinkedIn profile">
                     <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
                         <rect x="2" y="9" width="4" height="12"></rect>
@@ -554,7 +609,7 @@
                     <span class="link-arrow" aria-hidden="true">→</span>
                 </a>
 
-                <a href="https://twitter.com/theamirarshad" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshadnejad's X profile">
+                <a href="https://twitter.com/theamirarshad" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshad's X profile">
                     <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                     </svg>
@@ -562,7 +617,7 @@
                     <span class="link-arrow" aria-hidden="true">→</span>
                 </a>
 
-                <a href="https://github.com/AmirArshad" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshadnejad's GitHub profile">
+                <a href="https://github.com/AmirArshad" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Amir Arshad's GitHub profile">
                     <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
                     </svg>
@@ -571,7 +626,7 @@
                 </a>
             </div>
 
-            <section class="project-feature" aria-labelledby="avanevis-title">
+            <section class="project-feature" id="avanevis" aria-labelledby="avanevis-title">
                 <div class="project-heading">
                     <div>
                         <p class="project-eyebrow">Made by me</p>
@@ -581,7 +636,8 @@
                         <span></span><span></span><span></span><span></span><span></span>
                     </div>
                 </div>
-                <p class="project-description">An open-source desktop app that records and transcribes audio on your own computer. For people who’d rather listen than take notes.</p>
+                <p class="project-description">A free, open-source desktop app for recording meetings and interviews and transcribing audio on your device. Record your microphone and computer audio or import a file, then search and export your transcripts. No account or audio uploads required.</p>
+                <p class="project-description">Available for Windows 10/11 (x64), macOS 15+ (Apple Silicon), and Linux (x86_64 Core Beta).</p>
                 <div class="project-links">
                     <a href="https://github.com/AmirArshad/ava-nevis/releases">Download AvaNevis</a>
                     <a href="https://github.com/AmirArshad/ava-nevis">View source on GitHub</a>
@@ -594,9 +650,12 @@
                     <span class="about-toggle-icon" aria-hidden="true">↓</span>
                 </button>
                 <div class="about-content" id="aboutContent">
-                    <p class="about-text">London based Product leader with 10+ years building and scaling technical products from 0-to-1 across B2C platforms (gaming, sports streaming) and B2B SaaS (insurance, healthcare).</p>
-                    <p class="about-text">Currently Director of Product at ESL FACEIT Group leading Integrity for FACEIT across anti-cheat, identity, and trust &amp; safety, and managing teams of PMs, engineers, and data scientists.</p>
-                    <p class="about-text">Arsenal fan, occasional tennis player and spa enjoyer.</p>
+                    <div>
+                        <p class="about-text">I also go by Amir Arshadnejad.</p>
+                        <p class="about-text">London based Product leader with 10+ years building and scaling technical products from 0-to-1 across B2C platforms (gaming, sports streaming) and B2B SaaS (insurance, healthcare).</p>
+                        <p class="about-text">Currently Director of Product at ESL FACEIT Group leading Integrity for FACEIT across anti-cheat, identity, and trust &amp; safety, and managing teams of PMs, engineers, and data scientists.</p>
+                        <p class="about-text">Arsenal fan, occasional tennis player and spa enjoyer.</p>
+                    </div>
                 </div>
             </div>
         </div>
