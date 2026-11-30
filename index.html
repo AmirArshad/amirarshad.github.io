@@ -284,6 +284,93 @@
             border-color: rgba(102, 126, 234, 0.5);
         }
 
+        .project-feature {
+            margin-top: 1.5rem;
+            padding: 1rem 1rem 0.5rem;
+            background: linear-gradient(135deg, rgba(17, 22, 58, 0.32), rgba(36, 24, 75, 0.22));
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: var(--text-primary);
+        }
+
+        .project-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .project-eyebrow {
+            margin-bottom: 0.25rem;
+            color: #e0d8ff;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+        }
+
+        .project-heading h2 {
+            font: 600 1.25rem 'JetBrains Mono', monospace;
+        }
+
+        .project-waveform {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 3px;
+            padding: 0.5rem;
+            border-radius: 10px;
+            background: rgba(218, 199, 255, 0.12);
+            color: #e0d8ff;
+        }
+
+        .project-waveform span {
+            width: 3px;
+            height: 8px;
+            border-radius: 3px;
+            background: currentColor;
+        }
+
+        .project-waveform span:nth-child(2),
+        .project-waveform span:nth-child(4) {
+            height: 14px;
+        }
+
+        .project-waveform span:nth-child(3) {
+            height: 22px;
+        }
+
+        .project-description {
+            margin-top: 0.625rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .project-links a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            border-radius: 4px;
+            color: #f2edff;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-underline-offset: 0.2em;
+        }
+
+        .project-links a:hover {
+            text-decoration-thickness: 2px;
+        }
+
+        .project-links a:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
         /* About Me Section */
         .about-section {
             margin-top: 2rem;
@@ -483,6 +570,23 @@
                     <span class="link-arrow" aria-hidden="true">→</span>
                 </a>
             </div>
+
+            <section class="project-feature" aria-labelledby="avanevis-title">
+                <div class="project-heading">
+                    <div>
+                        <p class="project-eyebrow">Made by me</p>
+                        <h2 id="avanevis-title">AvaNevis</h2>
+                    </div>
+                    <div class="project-waveform" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+                <p class="project-description">An open-source desktop app that records and transcribes audio on your own computer. For people who’d rather listen than take notes.</p>
+                <div class="project-links">
+                    <a href="https://github.com/AmirArshad/ava-nevis/releases">Download AvaNevis</a>
+                    <a href="https://github.com/AmirArshad/ava-nevis">View source on GitHub</a>
+                </div>
+            </section>
 
             <div class="about-section">
                 <button class="about-toggle" id="aboutToggle" aria-expanded="false" aria-controls="aboutContent">
