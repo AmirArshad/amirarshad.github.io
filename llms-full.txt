@@ -1,0 +1,31 @@
+# Amir Arshad
+
+Director of Product at ESL FACEIT Group
+
+Product leader for integrity, shipping AI/ML systems that keep competitive platforms fair at scale.
+
+## AvaNevis
+
+A free, open-source desktop app for recording meetings and interviews and transcribing audio on your device. Record your microphone and computer audio or import a file, then search and export your transcripts. No account or audio uploads required.
+
+Available for Windows 10/11 (x64), macOS 15+ (Apple Silicon), and Linux (x86_64 Core Beta).
+
+- [Download AvaNevis](https://github.com/AmirArshad/ava-nevis/releases)
+- [View source on GitHub](https://github.com/AmirArshad/ava-nevis)
+
+## About Me
+
+I also go by Amir Arshadnejad.
+
+London based Product leader with 10+ years building and scaling technical products from 0-to-1 across B2C platforms (gaming, sports streaming) and B2B SaaS (insurance, healthcare).
+
+Currently Director of Product at ESL FACEIT Group leading Integrity for FACEIT across anti-cheat, identity, and trust & safety, and managing teams of PMs, engineers, and data scientists.
+
+Arsenal fan, occasional tennis player and spa enjoyer.
+
+## Links
+
+- [Home](https://www.arshadnejad.com/)
+- [LinkedIn](https://www.linkedin.com/in/amir-arshadnejad/)
+- [X](https://twitter.com/theamirarshad)
+- [GitHub](https://github.com/AmirArshad)
