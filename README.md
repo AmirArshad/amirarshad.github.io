@@ -7,5 +7,3 @@ Static site with no build step. Search discovery files are `robots.txt`, `sitema
 ```bash
 python3 -m http.server 8000
 ```
-
-Agent / AI context: see `AGENTS.md`.
